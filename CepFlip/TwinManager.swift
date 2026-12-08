@@ -55,8 +55,24 @@ final class TwinManager: NSObject, ObservableObject {
 
     // MARK: - Tarama
 
+    private var scanUsers = 0
+
+    /// Birden fazla sekme aynı anda tarama isteyebilir; sayaçla yönetilir.
     func startScan() {
+        scanUsers += 1
         wantScan = true
+        beginScan()
+    }
+
+    func stopScan() {
+        scanUsers = max(0, scanUsers - 1)
+        guard scanUsers == 0 else { return }
+        wantScan = false
+        central.stopScan()
+        cleaner?.invalidate()
+    }
+
+    private func beginScan() {
         guard central.state == .poweredOn else { return }
         central.scanForPeripherals(withServices: [Twin.service],
                                    options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
@@ -68,17 +84,13 @@ final class TwinManager: NSObject, ObservableObject {
         }
     }
 
-    func stopScan() {
-        wantScan = false
-        central.stopScan()
-        cleaner?.invalidate()
-    }
-
     // MARK: - Komut gönderme
 
-    func send(_ cmd: String, to id: UUID) {
+    /// Paket biçimi: KOMUT|gönderen|arg1|arg2   (son argüman "|" içerebilir)
+    func send(_ cmd: String, _ args: [String] = [], to id: UUID) {
         guard let p = known[id] else { return }
-        let payload = cmd + "|" + nickname
+        let me = nickname.replacingOccurrences(of: "|", with: " ")
+        let payload = String(([cmd, me] + args).joined(separator: "|").prefix(500))
         if let ch = commandChar[id], p.state == .connected {
             write(payload, p, ch)
             return
@@ -116,12 +128,22 @@ final class TwinManager: NSObject, ObservableObject {
     }
 
     private func handle(_ s: String) {
-        let parts = s.split(separator: "|", maxSplits: 1).map(String.init)
+        let parts = s.split(separator: "|", maxSplits: 3, omittingEmptySubsequences: false).map(String.init)
         let cmd = parts.first ?? ""
         let from = parts.count > 1 ? parts[1] : "Bir cihaz"
+        execute(cmd, from: from, args: Array(parts.dropFirst(2)))
+    }
+
+    /// Bir komutu bu cihazda çalıştırır (Bluetooth'tan gelen ya da "bu cihazda dene").
+    func execute(_ cmd: String, from: String, args: [String]) {
+        func arg(_ i: Int) -> String { i < args.count ? args[i] : "" }
         switch cmd {
         case "RING": Ringer.shared.start(from: from)
-        case "STOP": Ringer.shared.stop()
+        case "STOP": Ringer.shared.stop(); Prank.shared.stopAll()
+        case "SAY": Prank.shared.say(arg(1), voice: arg(0))
+        case "SND": Prank.shared.play(arg(0))
+        case "DISCO": Prank.shared.disco(seconds: Int(arg(0)) ?? 30)
+        case "CALL": FakeCall.shared.incoming(name: arg(0), message: arg(1))
         default: break   // PING: sadece cevap vermek yeterli
         }
     }
@@ -131,7 +153,7 @@ final class TwinManager: NSObject, ObservableObject {
 
 extension TwinManager: CBCentralManagerDelegate, CBPeripheralDelegate {
     func centralManagerDidUpdateState(_ c: CBCentralManager) {
-        if c.state == .poweredOn, wantScan { startScan() }
+        if c.state == .poweredOn, wantScan { beginScan() }
     }
 
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral,
@@ -230,9 +252,10 @@ extension TwinManager: CBPeripheralManagerDelegate {
     }
 
     func peripheralManager(_ m: CBPeripheralManager, didReceiveWrite reqs: [CBATTRequest]) {
-        for r in reqs {
-            if let d = r.value, let s = String(data: d, encoding: .utf8) { handle(s) }
-        }
+        // Uzun mesajlar birkaç parça halinde gelebilir: sıraya koyup birleştir
+        var data = Data()
+        for r in reqs.sorted(by: { $0.offset < $1.offset }) { data.append(r.value ?? Data()) }
+        if let s = String(data: data, encoding: .utf8) { handle(s) }
         if let first = reqs.first { m.respond(to: first, withResult: .success) }
     }
 }

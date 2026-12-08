@@ -51,7 +51,11 @@ final class Ringer: ObservableObject {
         player?.stop()
         player = nil
         Self.torch(false)
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if Prank.shared.stealth {
+            Prank.shared.resumeStealthIfNeeded()
+        } else {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     static func requestNotificationPermission() {
@@ -67,7 +71,7 @@ final class Ringer: ObservableObject {
             UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
     }
 
-    private static func torch(_ on: Bool) {
+    static func torch(_ on: Bool) {
         guard let d = AVCaptureDevice.default(for: .video), d.hasTorch else { return }
         guard (try? d.lockForConfiguration()) != nil else { return }
         d.torchMode = on ? .on : .off
