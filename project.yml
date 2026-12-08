@@ -1,4 +1,4 @@
-name: CepFlip
+﻿name: CepFlip
 options:
   bundleIdPrefix: com.cepflip
   deploymentTarget:
@@ -12,12 +12,14 @@ targets:
       path: CepFlip/Info.plist
       properties:
         CFBundleDisplayName: CepFlip
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSBluetoothAlwaysUsageDescription: "Etraftaki Bluetooth cihazlarını taramak için gerekli."
+        UIRequiresFullScreen: true
+        UIBackgroundModes: [bluetooth-central, bluetooth-peripheral, audio]
+        NSBluetoothAlwaysUsageDescription: "Etraftaki Bluetooth cihazlarını taramak ve diğer CepFlip cihazlarıyla konuşmak için gerekli."
         NFCReaderUsageDescription: "NFC kart ve etiketlerini okuyup yazmak için gerekli."
         com.apple.developer.nfc.readersession.iso7816.select-identifiers: ["D2760000850101"]
     entitlements:
@@ -27,6 +29,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cepflip.app
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO
