@@ -135,9 +135,11 @@ final class BLEScanner: NSObject, ObservableObject, CBCentralManagerDelegate {
         let now = Date()
         live = live.filter { now.timeIntervalSince($0.value.lastSeen) < 20 }
         if tick % 2 == 0 {   // saniyede bir sinyal geçmişine nokta ekle
-            for id in live.keys {
-                live[id]?.history.append(live[id]?.rssi ?? -100)
-                if (live[id]?.history.count ?? 0) > 90 { live[id]?.history.removeFirst() }
+            for id in Array(live.keys) {
+                guard var d = live[id] else { continue }
+                d.history.append(d.rssi)
+                if d.history.count > 90 { d.history.removeFirst() }
+                live[id] = d
             }
         }
         liveTrackers = liveTrackers.filter { now.timeIntervalSince($0.value.last) < 7200 }
@@ -211,14 +213,14 @@ final class BLEScanner: NSObject, ObservableObject, CBCentralManagerDelegate {
     }
 
     func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) {
-        if session?.peripheral?.identifier == p.identifier { session?.connected() }
+        if session?.target?.identifier == p.identifier { session?.connected() }
     }
 
     func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
-        if session?.peripheral?.identifier == p.identifier { session?.failed(error) }
+        if session?.target?.identifier == p.identifier { session?.failed(error) }
     }
 
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
-        if session?.peripheral?.identifier == p.identifier { session?.disconnected() }
+        if session?.target?.identifier == p.identifier { session?.disconnected() }
     }
 }

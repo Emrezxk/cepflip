@@ -8,13 +8,13 @@ final class GattSession: NSObject, ObservableObject, CBPeripheralDelegate {
     @Published private(set) var values: [ObjectIdentifier: Data] = [:]
     @Published private(set) var notifying: Set<ObjectIdentifier> = []
 
-    let peripheral: CBPeripheral?
+    let target: CBPeripheral?
     private var isConnected = false
 
     init(id: UUID) {
-        peripheral = BLEScanner.shared.peripheral(id)
+        target = BLEScanner.shared.peripheral(id)
         super.init()
-        guard let p = peripheral else { status = "Cihaz artık görünmüyor"; return }
+        guard let p = target else { status = "Cihaz artık görünmüyor"; return }
         p.delegate = self
         BLEScanner.shared.connect(p, session: self)
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
@@ -25,23 +25,23 @@ final class GattSession: NSObject, ObservableObject, CBPeripheralDelegate {
     }
 
     func close() {
-        if let p = peripheral { BLEScanner.shared.disconnect(p) }
+        if let p = target { BLEScanner.shared.disconnect(p) }
     }
 
     // BLEScanner'dan gelen olaylar
     func connected() {
         isConnected = true
         status = "Bağlandı · servisler aranıyor…"
-        peripheral?.discoverServices(nil)
+        target?.discoverServices(nil)
     }
 
     func failed(_ e: Error?) { status = "Bağlantı hatası: \(e?.localizedDescription ?? "bilinmiyor")" }
     func disconnected() { isConnected = false; status = "Bağlantı kapandı" }
 
-    func read(_ c: CBCharacteristic) { peripheral?.readValue(for: c) }
+    func read(_ c: CBCharacteristic) { target?.readValue(for: c) }
 
     func toggleNotify(_ c: CBCharacteristic) {
-        peripheral?.setNotifyValue(!notifying.contains(ObjectIdentifier(c)), for: c)
+        target?.setNotifyValue(!notifying.contains(ObjectIdentifier(c)), for: c)
     }
 
     // MARK: - CBPeripheralDelegate

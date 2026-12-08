@@ -12,8 +12,8 @@ targets:
       path: CepFlip/Info.plist
       properties:
         CFBundleDisplayName: CepFlip
-        CFBundleShortVersionString: "2.0"
-        CFBundleVersion: "5"
+        CFBundleShortVersionString: "2.1"
+        CFBundleVersion: "6"
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
