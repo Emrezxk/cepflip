@@ -1,0 +1,37 @@
+name: iPhone IPA derle
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen kur ve projeyi oluştur
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Derle (imzasız)
+        run: |
+          xcodebuild -project CepFlip.xcodeproj -target CepFlip \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: IPA paketle
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/CepFlip.app Payload/
+          # İzinler (entitlements) içeride kalsın diye geçici imza; Sideloadly kendi imzasıyla değiştirir
+          codesign --force --sign - --entitlements CepFlip/CepFlip.entitlements Payload/CepFlip.app
+          zip -qry CepFlip.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CepFlip-ipa
+          path: CepFlip.ipa

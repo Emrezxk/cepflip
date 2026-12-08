@@ -1,0 +1,32 @@
+name: CepFlip
+options:
+  bundleIdPrefix: com.cepflip
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  CepFlip:
+    type: application
+    platform: iOS
+    sources: [CepFlip]
+    info:
+      path: CepFlip/Info.plist
+      properties:
+        CFBundleDisplayName: CepFlip
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSBluetoothAlwaysUsageDescription: "Etraftaki Bluetooth cihazlarını taramak için gerekli."
+        NFCReaderUsageDescription: "NFC kart ve etiketlerini okuyup yazmak için gerekli."
+        com.apple.developer.nfc.readersession.iso7816.select-identifiers: ["D2760000850101"]
+    entitlements:
+      path: CepFlip/CepFlip.entitlements
+      properties:
+        com.apple.developer.nfc.readersession.formats: [NDEF, TAG]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cepflip.app
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
