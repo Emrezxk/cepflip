@@ -4,9 +4,8 @@ struct TwinView: View {
     @ObservedObject private var twin = TwinManager.shared
 
     var body: some View {
-        NavigationStack {
             List {
-                Section("Bu cihaz") {
+                Section {
                     HStack {
                         Text("Adı")
                         TextField("Cihaz adı", text: $twin.nickname)
@@ -19,7 +18,10 @@ struct TwinView: View {
                             .frame(width: 10, height: 10)
                         Text(twin.visibility).font(.caption).foregroundStyle(.secondary)
                     }
+                } header: {
+                    Text("BU CİHAZ").font(Flip.font(12, .black)).foregroundStyle(.black)
                 }
+                .listRowBackground(Flip.row)
 
                 Section {
                     if twin.peers.isEmpty {
@@ -31,7 +33,7 @@ struct TwinView: View {
                         .padding(.vertical, 4)
                     }
                     ForEach(twin.sortedPeers) { p in
-                        NavigationLink(value: p.id) {
+                        NavigationLink(value: Route.twinPeer(p.id)) {
                             HStack(spacing: 12) {
                                 SignalBars(rssi: p.rssi)
                                 VStack(alignment: .leading) {
@@ -45,18 +47,17 @@ struct TwinView: View {
                         }
                     }
                 } header: {
-                    Text("Yakındaki CepFlip cihazları")
+                    Text("YAKINDAKİ CEPFLIP CİHAZLARI").font(Flip.font(12, .black)).foregroundStyle(.black)
                 }
+                .listRowBackground(Flip.row)
             }
-            .navigationTitle("İkiz")
-            .navigationDestination(for: UUID.self) { TwinDetail(id: $0) }
+            .flipScreen("UZAKTAN ZİL")
             .onAppear { twin.startScan() }
             .onDisappear { twin.stopScan() }
-            .alert("İkiz", isPresented: Binding(get: { twin.info != nil },
-                                                set: { if !$0 { twin.info = nil } })) {
+            .alert("Uzaktan zil", isPresented: Binding(get: { twin.info != nil },
+                                                       set: { if !$0 { twin.info = nil } })) {
                 Button("Tamam", role: .cancel) {}
             } message: { Text(twin.info ?? "") }
-        }
     }
 }
 
@@ -67,33 +68,30 @@ struct TwinDetail: View {
     var body: some View {
         let p = twin.peers[id]
         VStack(spacing: 18) {
-            Text(p?.name ?? "Cihaz uzaklaştı").font(.largeTitle.bold())
+            Text(p?.name ?? "Cihaz uzaklaştı").font(Flip.font(24, .black))
             SignalBars(rssi: p?.rssi ?? -100).scaleEffect(2.2).frame(height: 50)
             Text("\(p?.rssi ?? 0) dBm  ·  " + (p?.ping.map { "ping \($0) ms" } ?? "ping —"))
-                .font(.system(.body, design: .monospaced))
-                .foregroundStyle(.secondary)
+                .font(Flip.font(14))
 
-            Button { tap(); twin.send("RING", to: id) } label: {
-                Label("Zil çal", systemImage: "bell.and.waves.left.and.right.fill").bigButton(flipTuruncu)
+            Button { Flip.click(); twin.send("RING", to: id) } label: {
+                Label("ZİL ÇAL", systemImage: "bell.and.waves.left.and.right.fill").bigButton(.black, text: Flip.lcd)
             }
-            Button { tap(); twin.send("STOP", to: id) } label: {
-                Label("Zili durdur", systemImage: "bell.slash.fill").bigButton(Color(white: 0.75))
+            Button { Flip.click(); twin.send("STOP", to: id) } label: {
+                Label("ZİLİ DURDUR", systemImage: "bell.slash.fill").bigButton(Flip.row)
             }
-            Button { tap(); twin.send("PING", to: id) } label: {
-                Label("Ping ölç", systemImage: "timer").bigButton(.cyan)
+            Button { Flip.click(); twin.send("PING", to: id) } label: {
+                Label("PING ÖLÇ", systemImage: "timer").bigButton(Flip.row)
             }
 
             if p?.busy == true { ProgressView("Gönderiliyor…") }
 
-            Text("Diğer cihazda CepFlip açıksa yüksek sesle çalar, fener yanıp söner. Arka plandaysa bildirim gelir.")
-                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text("Diğer cihazda CepFlip açıksa sessizde bile yüksek sesle çalar, fener yanıp söner. Arka plandaysa bildirim gelir.")
+                .font(Flip.font(11, .regular)).multilineTextAlignment(.center)
             Spacer()
         }
         .padding()
-        .navigationBarTitleDisplayMode(.inline)
+        .flipScreen("ZİL")
     }
-
-    private func tap() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
 }
 
 /// Bu cihaz çalarken tüm ekranı kaplayan uyarı
