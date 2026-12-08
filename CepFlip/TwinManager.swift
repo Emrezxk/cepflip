@@ -136,14 +136,9 @@ final class TwinManager: NSObject, ObservableObject {
 
     /// Bir komutu bu cihazda çalıştırır (Bluetooth'tan gelen ya da "bu cihazda dene").
     func execute(_ cmd: String, from: String, args: [String]) {
-        func arg(_ i: Int) -> String { i < args.count ? args[i] : "" }
         switch cmd {
         case "RING": Ringer.shared.start(from: from)
-        case "STOP": Ringer.shared.stop(); Prank.shared.stopAll()
-        case "SAY": Prank.shared.say(arg(1), voice: arg(0))
-        case "SND": Prank.shared.play(arg(0))
-        case "DISCO": Prank.shared.disco(seconds: Int(arg(0)) ?? 30)
-        case "CALL": FakeCall.shared.incoming(name: arg(0), message: arg(1))
+        case "STOP": Ringer.shared.stop()
         default: break   // PING: sadece cevap vermek yeterli
         }
     }

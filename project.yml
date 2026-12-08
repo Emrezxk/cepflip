@@ -12,9 +12,8 @@ targets:
       path: CepFlip/Info.plist
       properties:
         CFBundleDisplayName: CepFlip
-        CFBundleShortVersionString: "1.2"
-        CFBundleVersion: "3"
-        NSMicrophoneUsageDescription: "Sahte arama sırasında ses oturumu için gerekli (mikrofon kaydedilmez)."
+        CFBundleShortVersionString: "1.3"
+        CFBundleVersion: "4"
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

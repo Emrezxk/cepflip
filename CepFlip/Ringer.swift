@@ -51,11 +51,7 @@ final class Ringer: ObservableObject {
         player?.stop()
         player = nil
         Self.torch(false)
-        if Prank.shared.stealth {
-            Prank.shared.resumeStealthIfNeeded()
-        } else {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     static func requestNotificationPermission() {
