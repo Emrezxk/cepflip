@@ -20,11 +20,19 @@ jobs:
 
       - name: Derle (imzasız)
         run: |
+          set +e
           xcodebuild -project CepFlip.xcodeproj -target CepFlip \
             -configuration Release -sdk iphoneos \
             SYMROOT="$PWD/build" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build
+            build > build.log 2>&1
+          code=$?
+          # Hataları GitHub'da görünür not olarak yaz
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r line; do
+            echo "::error::${line#$PWD/}"
+          done
+          tail -n 30 build.log
+          exit $code
 
       - name: IPA paketle
         run: |
